@@ -47,3 +47,7 @@ hl.bind("CTRL + SUPER + ALT + BackSpace", hl.dsp.exec_cmd("$HOME/.local/bin/rice
 -- Clipboard history: the retro shell's own window (shows picture previews).
 rebind("SUPER + V", hl.dsp.exec_cmd("pkill fuzzel; qs -c retroism ipc call clipboard toggle"),
     { description = "Retro: Clipboard history" })
+
+-- Power menu: the retro shell's "Shut Down" dialog
+rebind("CTRL + ALT + Delete", hl.dsp.exec_cmd("pkill wlogout; qs -c retroism ipc call power toggle"),
+    { description = "Retro: Shut Down dialog" })

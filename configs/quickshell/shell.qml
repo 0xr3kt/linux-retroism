@@ -32,6 +32,7 @@ Scope {
     Widgets.MusicDeck {}
     Widgets.VolumeOsd {}
     Widgets.Clipboard {}
+    Widgets.PowerMenu {}
 
     FloatingWindow {
         id: settingsWindow

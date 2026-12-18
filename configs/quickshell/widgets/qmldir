@@ -2,3 +2,4 @@ module Widgets
 MusicDeck 1.0 MusicDeck.qml
 VolumeOsd 1.0 VolumeOsd.qml
 Clipboard 1.0 Clipboard.qml
+PowerMenu 1.0 PowerMenu.qml

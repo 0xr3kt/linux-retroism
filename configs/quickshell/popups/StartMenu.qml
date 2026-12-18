@@ -375,7 +375,7 @@ PanelWindow {
 
                                     onClicked: () => {
                                         // upstream leaves the power button empty; open the session menu
-                                        Quickshell.execDetached(["sh", "-c", "pkill wlogout || wlogout -p layer-shell"]);
+                                        Quickshell.execDetached(["qs", "-c", "retroism", "ipc", "call", "power", "toggle"]);
                                         root.closeCallback();
                                     }
 

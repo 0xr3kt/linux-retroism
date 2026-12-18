@@ -20,43 +20,97 @@
 
 ## About this fork
 
-Personal fork of [diinki/linux-retroism](https://github.com/diinki/linux-retroism) (MIT), kept as a base for my own
-changes. It runs on **Hyprland 0.57+**, which only reads Lua config, layered on top of an existing
-[end-4 illogical-impulse](https://github.com/end-4/dots-hyprland) setup so both rices can be switched at will.
+Personal fork of [diinki/linux-retroism](https://github.com/diinki/linux-retroism) (MIT). Upstream is an early
+release; this fork ports it to **Hyprland 0.57+** (Lua config), fixes what was broken, and fills in the parts of a
+desktop that were missing: volume and brightness, clipboard, power menu, lock screen, and matching themes for the
+file manager and browser. Everything is built to stay light: no polling, no blur, no animations, and windows that
+do not exist while they are closed.
 
-**What is different from upstream**
+![Desktop](screenshots/fork/desktop.jpg)
 
-- `configs/hypr/retro/` — Lua port of the Hyprland look (`look.lua`), autostart (`execs.lua`), a keybind layer that
-  keeps the illogical-impulse shortcuts and re-points the launcher (`keybinds.lua`), and a `swaybg` wallpaper script.
-- Quickshell fixes: workspace buttons use the Lua dispatcher syntax, the start menu's files/terminal buttons launch
-  again, the power button opens `wlogout`, the empty box shows user and host, and a default profile picture is included.
-- `yorha` kitty theme reduced to three colours (beige, near-black, olive) and made fully opaque.
-- `configs/mako/` — notification style matching the theme.
-- `configs/zen/` — Zen Browser in the yorha theme: copy `user.js` and `chrome/` into your Zen profile
-  folder (`~/.config/zen/<profile>/`) and restart Zen.
-- `configs/kde/RetroismYorha.colors` — KDE colour scheme so Qt apps (Dolphin) match: copy it to
-  `~/.local/share/color-schemes`, then in `kdeglobals` set `ColorScheme=RetroismYorha`, `widgetStyle=Windows`
-  (Qt's classic bevelled style), icon theme `RetroismIcons` and the Charcoal/Monaco fonts from
-  `configs/quickshell/fonts` (install them to `~/.local/share/fonts`). The icon theme now inherits `breeze`.
-- `configs/fish/conf.d/retro_prompt.fish` — plain `[user@host dir]$` prompt and quiet colours, active only in
-  terminals started by this rice's `kitty.conf` (it sets `RETRO_TERM`). If your `config.fish` starts starship, skip it
-  when `RETRO_TERM` is set. Kitty uses DejaVu Sans Mono (`ttf-dejavu`).
-- `scripts/rice` — switches between this rice and illogical-impulse (`rice retro`, `rice ii`), with a snapshot and
+| | |
+|:---:|:---:|
+| ![Start menu](screenshots/fork/startmenu.png) | ![Shut Down dialog](screenshots/fork/power.png) |
+| **Start menu** — system details, files, terminal, settings, power | **Shut Down** — dithered dim, and a little computer that reacts to your choice |
+| ![Lock screen](screenshots/fork/lock.jpg) | ![Volume display](screenshots/fork/volume.png) |
+| **Lock / login** — hyprlock in the same style | **Volume and brightness** — on-screen display and bar indicators |
+
+### What this fork adds
+
+**Shell (quickshell)**
+
+| Feature | Where | Notes |
+|---|---|---|
+| Volume indicator + on-screen display | `Audio.qml`, `taskbar/VolumeWidget.qml`, `widgets/VolumeOsd.qml` | PipeWire events; scroll to change, click to mute, right-click for the mixer |
+| Brightness indicator + on-screen display | `Brightness.qml`, `taskbar/BrightnessWidget.qml` | watches the backlight file; scroll to change |
+| Clipboard history with picture previews | `widgets/Clipboard.qml` | `cliphist`; type to filter, Enter copies, Delete removes |
+| Shut Down dialog | `widgets/PowerMenu.qml` | lock, sleep, hibernate, log out, restart, shut down; letter shortcuts |
+| Music deck | `widgets/MusicDeck.qml` | draggable desktop widget for any MPRIS player; toggle from the bar |
+| App launcher fixes | `popups/AppLauncher.qml` | Enter launches the top match, arrow keys, full list on first open |
+| Menus as layer surfaces | `popups/StartMenu.qml`, `popups/ThemeMenu.qml` | screenshots can now select over an open menu |
+| Start menu fixes | `popups/StartMenu.qml` | files/terminal buttons launch again, power button, user and host |
+
+**Hyprland (`configs/hypr/retro/`)**
+
+- `look.lua`, `execs.lua`, `keybinds.lua` — Lua port of the look, autostart and a keybind layer that keeps
+  [end-4 illogical-impulse](https://github.com/end-4/dots-hyprland) shortcuts, so both rices can share one config.
+- `hyprlock.conf` + `hypridle.conf` — the lock screen above, and idle handling that locks with it.
+- `screenshot.sh` — region screenshot to the clipboard with the selection tinted in the active theme's colours.
+
+**Apps**
+
+- `configs/kitty` — `yorha` reduced to three colours (beige, near-black, olive), opaque, DejaVu Sans Mono.
+- `configs/fish/conf.d/retro_prompt.fish` — plain `[user@host dir]$` prompt, active only in this rice's terminals.
+- `configs/kde/RetroismYorha.colors` — KDE colour scheme; with `widgetStyle=Windows`, Dolphin and other Qt apps get
+  the classic bevelled look. The icon theme now inherits `breeze` so Qt apps find missing icons.
+- `configs/zen/` — Zen Browser theme: square, ruled, beige (`userChrome.css`, `userContent.css`, `user.js`).
+- `configs/mako/` — notifications in the same colours.
+
+**Tools**
+
+- `scripts/rice` — `rice retro` / `rice ii` switches between this rice and illogical-impulse, with a snapshot and an
   automatic revert if the config or shell fails to load.
 
-**Installing this fork**
+### Shortcuts
+
+| Keys | Action |
+|---|---|
+| `Super` (tap) | App launcher |
+| `Super + V` | Clipboard history |
+| `Super + Shift + S` | Region screenshot to clipboard |
+| `Super + L` | Lock |
+| `Ctrl + Alt + Delete` | Shut Down dialog |
+| `Ctrl + Super + R` | Restart the shell |
+| `Ctrl + Super + Alt + Backspace` | Switch back to illogical-impulse |
+
+IPC, for your own bindings: `qs -c retroism ipc call <target> <function>` with `clipboard toggle`, `power toggle`,
+`musicDeck toggle`, `musicDeck pin`, `startMenu_<screen> toggleStartMenu`, `appLauncher_<screen> toggleAppLauncher`.
+
+### Installing this fork
 
 Do not use `install.sh` on a machine that already has a quickshell or Hyprland setup: it moves the whole
 `~/.config/quickshell`, `~/.config/hypr` and `~/.config/kitty` directories away. Instead:
 
-1. Copy `configs/quickshell` to `~/.config/quickshell/retroism` (run with `qs -c retroism`).
-2. Copy `configs/hypr/retro` to `~/.config/hypr/retro` and `configs/mako` to `~/.config/mako`.
-3. Copy `icon_theme/RetroismIcons` to `~/.local/share/icons`, `gtk_theme/ClassicPlatinumStreamlined` to
-   `~/.local/share/themes`, and `wallpapers/` to `~/Pictures/Wallpapers/retroism`.
-4. Install `swaybg` and `mako`, put `scripts/rice` in `~/.local/bin`, and build its `retro` profile
-   (a `hyprland.lua` that requires `retro.execs`, `retro.look`, `retro.keybinds`, plus the kitty and GTK files).
+1. Install the packages: `quickshell` `hyprland` `hyprlock` `hypridle` `swaybg` `mako` `cliphist` `wl-clipboard`
+   `grim` `slurp` `jq` `brightnessctl` `playerctl` `ttf-dejavu`.
+2. Copy `configs/quickshell` to `~/.config/quickshell/retroism` (it runs as `qs -c retroism`).
+3. Copy `configs/hypr/retro` to `~/.config/hypr/retro`, and `configs/mako` to `~/.config/mako`.
+4. In your `hyprland.lua`, `require("retro.execs")`, `require("retro.look")` and `require("retro.keybinds")`.
+5. Copy `icon_theme/RetroismIcons` to `~/.local/share/icons`, `gtk_theme/ClassicPlatinumStreamlined` to
+   `~/.local/share/themes`, `wallpapers/` to `~/Pictures/Wallpapers/retroism`, and the two fonts in
+   `configs/quickshell/fonts` (Charcoal, Monaco) to `~/.local/share/fonts`.
+6. Optional: the kitty, fish, KDE and Zen files listed above.
 
-Step 4 is still manual; automating it is on the to-do list. Everything below this section is the upstream README.
+`retro/execs.lua` and `retro/keybinds.lua` assume an illogical-impulse base; read them before using them elsewhere.
+Paths for the wallpaper and profile picture are set in `retro/wallpaper.sh`, `retro/hyprlock.conf` and
+`configs/quickshell/settings.json`.
+
+### Credits
+
+All of the original design, the quickshell shell, icon theme and GTK theme are by
+[diinki](https://github.com/diinki/linux-retroism). The upstream README follows.
+
+---
 
 ---
 

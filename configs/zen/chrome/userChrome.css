@@ -299,3 +299,71 @@ input, textarea, search-textbox, .findbar-textbox, html|input {
 }
 * { scrollbar-color: var(--r-shadow) var(--r-base); }
 image, .toolbarbutton-icon, .urlbar-icon, .menu-iconic-left > image { --toolbarbutton-icon-fill-attention: var(--r-accent) !important; }
+
+/* ── Editorial grid (from the user's reference): the window is one framed sheet,
+      split into cells by 1px rules; no gaps between sidebar and page ── */
+:root {
+  --zen-element-separation: 0px !important;
+  --r-rule: 1px solid var(--r-outline);
+}
+#zen-main-app-wrapper { border: var(--r-rule) !important; }
+#navigator-toolbox { border-inline-end: var(--r-rule) !important; }
+:root[zen-right-side="true"] #navigator-toolbox { border-inline-end: none !important; border-inline-start: var(--r-rule) !important; }
+.browserSidebarContainer .browserContainer, #tabbrowser-tabpanels > hbox { box-shadow: none !important; }
+#zen-appcontent-navbar-wrapper, #zen-appcontent-navbar-container { border-bottom: var(--r-rule) !important; }
+
+/* sidebar cells */
+#zen-sidebar-top-buttons,
+#navigator-toolbox #nav-bar,
+#zen-essentials:not(:empty),
+#zen-current-workspace-indicator-container,
+.zen-current-workspace-indicator {
+  border-bottom: var(--r-rule) !important;
+  margin-inline: calc(-1 * var(--zen-toolbox-padding, 6px)) !important;
+  padding-inline: var(--zen-toolbox-padding, 6px) !important;
+}
+#zen-essentials:not(:empty) { padding-block: 6px !important; }
+#zen-sidebar-foot-buttons {
+  border-top: var(--r-rule) !important;
+  margin-inline: calc(-1 * var(--zen-toolbox-padding, 6px)) !important;
+  padding-inline: var(--zen-toolbox-padding, 6px) !important;
+}
+.zen-current-workspace-indicator-name, .zen-workspace-indicator-name {
+  text-transform: uppercase !important;
+  letter-spacing: 0.08em !important;
+  font-size: 11px !important;
+}
+.pinned-tabs-container-separator, .zen-workspace-separator {
+  background: var(--r-outline) !important;
+  height: 1px !important;
+  opacity: 1 !important;
+  margin-inline: calc(-1 * var(--zen-toolbox-padding, 6px)) !important;
+  max-width: none !important;
+  width: auto !important;
+}
+
+/* buttons get the hard offset shadow of the reference's "Shop Now" */
+button:not(.close, .ghost-button), .footer-button {
+  box-shadow: 2px 2px 0 var(--r-outline) !important;
+}
+button:not(.close, .ghost-button):active { box-shadow: none !important; translate: 2px 2px; }
+
+/* fixes after first grid pass */
+.tabbrowser-tab[zen-essential] {
+  --zen-essential-tab-selected-bg: var(--r-highlight) !important;
+  --zen-essential-tab-selected-bg-hover: var(--r-highlight) !important;
+  --zen-essential-tab-hover-bg: var(--r-shadow) !important;
+}
+.tabbrowser-tab[zen-essential] .tab-background,
+.tabbrowser-tab[zen-essential] .tab-background::before,
+.tabbrowser-tab[zen-essential] .tab-background::after {
+  background-image: none !important;
+  border-radius: 0 !important;
+  filter: none !important;
+}
+.tabbrowser-tab[zen-essential]:is([selected], [visuallyselected]) .tab-background {
+  background: var(--r-highlight) !important;
+  box-shadow: 2px 2px 0 var(--r-outline) !important;
+}
+.zen-current-workspace-indicator { margin-inline: 0 !important; padding-inline: 4px !important; border-bottom: none !important; }
+#zen-current-workspace-indicator-container { padding-inline-start: calc(var(--zen-toolbox-padding, 6px) + 6px) !important; }

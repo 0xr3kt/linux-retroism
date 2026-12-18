@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls.Basic
@@ -10,14 +11,24 @@ import ".."
 *  I'm experimenting with creating the entire window frame/designs with SVG in order to
 *  skip the need of creating everything out of rectangles and borders.
 */
-PopupWindow {
+PanelWindow {
     id: root
 
     property int menuWidth: 0
     property var closeCallback: function () {}
-    anchor.window: taskbar
-    anchor.rect.x: menuWidth
-    anchor.rect.y: parentWindow.implicitHeight
+    // Local change: a layer surface instead of a PopupWindow. Hyprland draws popups above every
+    // layer, so the screenshot selection (and anything else on the overlay layer) ended up
+    // underneath the menu. As an overlay-layer panel it stacks normally.
+    screen: taskbar.screen
+    visible: false
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "retroism-menu"
+    exclusionMode: ExclusionMode.Normal // placed just below the bar's reserved strip
+    anchors {
+        top: true
+        left: true
+    }
+    margins.left: menuWidth
     implicitWidth: 480
     implicitHeight: 276
     color: "transparent"

@@ -202,6 +202,22 @@ Scope {
                     }
                 }
 
+                Scope {
+                    id: startMenuIpc
+                    property string screenName: taskbar.screen.name
+                    IpcHandler {
+                        target: "startMenu_" + startMenuIpc.screenName
+                        function toggleStartMenu() {
+                            if (root.currentPopup == Config.SystemPopup.None) {
+                                startMenu.openStartMenu();
+                                root.currentPopup = Config.SystemPopup.Startmenu;
+                            } else {
+                                taskbar.closeAllPopups();
+                                root.currentPopup = Config.SystemPopup.None;
+                            }
+                        }
+                    }
+                }
                 /*=== ============================= ===*/
 
                 /*=== System Tray & Background for it ===*/

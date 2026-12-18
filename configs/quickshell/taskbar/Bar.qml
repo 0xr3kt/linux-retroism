@@ -170,6 +170,16 @@ Scope {
                         }
                     }
                 }
+                // Local addition: shows/hides the Music Deck desktop widget
+                TaskbarButton {
+                    id: musicDeckButton
+                    isToggled: false
+                    iconFontValue: "\ue405"
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.leftMargin: workspaces.width + 60 + 18
+                    onClicked: Config.settings.musicDeck.shown = !Config.settings.musicDeck.shown
+                }
                 TaskbarButton {
                     id: appLauncherButton
                     isToggled: root.currentPopup == Config.SystemPopup.AppLauncher ? true : false

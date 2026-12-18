@@ -112,6 +112,13 @@ Singleton {
                     property string cpu: "CPU Name"
                     property string gpu: "GPU Name"
                 }
+                // Local addition: the Music Deck desktop widget (widgets/MusicDeck.qml)
+                property JsonObject musicDeck: JsonObject {
+                    property bool shown: true
+                    property bool pinned: false
+                    property int x: 1500
+                    property int y: 90
+                }
                 property JsonObject bar: JsonObject {
                     property int fontSize: 12
                     property int trayIconSize: 16

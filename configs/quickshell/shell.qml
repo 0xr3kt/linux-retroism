@@ -12,6 +12,7 @@ import Quickshell
 
 import "taskbar" as Taskbar
 import "popups" as Popups
+import "widgets" as Widgets
 
 Scope {
     id: root
@@ -28,6 +29,7 @@ Scope {
         source: "fonts/Charcoal.ttf"
     }
     Taskbar.Bar {}
+    Widgets.MusicDeck {}
 
     FloatingWindow {
         id: settingsWindow

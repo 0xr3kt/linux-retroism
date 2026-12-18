@@ -19,6 +19,8 @@ PopupWindow {
     property int popupWidth: 600
     property int screenHeight: 0
     property var currentApps: []
+    // Local addition: the row Enter launches; moved with Up/Down.
+    property int selectedIndex: 0
     property var closeCallback: function () {}
 
     // Once again, I must mention that these values are confusing but since I want to
@@ -102,13 +104,25 @@ PopupWindow {
                             Component.onCompleted: {
                                 searchInput.forceActiveFocus();
                             }
+                            // Upstream only launched on Enter when exactly one result was left.
+                            // Enter now launches the highlighted row (the best match by default).
                             onAccepted: {
-                                if (root.currentApps.length == 1) {
-                                    root.currentApps[0].execute();
+                                if (root.currentApps.length > 0) {
+                                    const i = Math.min(root.selectedIndex, root.currentApps.length - 1);
+                                    root.currentApps[i].execute();
                                     root.closeCallback();
                                 }
                             }
+                            Keys.onDownPressed: {
+                                root.selectedIndex = Math.min(root.selectedIndex + 1, root.currentApps.length - 1);
+                                appsView.positionViewAtIndex(root.selectedIndex, ListView.Contain);
+                            }
+                            Keys.onUpPressed: {
+                                root.selectedIndex = Math.max(root.selectedIndex - 1, 0);
+                                appsView.positionViewAtIndex(root.selectedIndex, ListView.Contain);
+                            }
                             onTextChanged: {
+                                root.selectedIndex = 0;
                                 root.currentApps = Utils.AppSearch.fuzzyQuery(searchInput.text);
                                 //console.log(Utils.AppSearch.fuzzyQuery(searchInput.text)[0].name);
                             }
@@ -162,7 +176,7 @@ PopupWindow {
                                     opacity: mouse.hovered ? 0.75 : 1
                                     background: Rectangle {
                                         anchors.fill: parent
-                                        color: parent.pressed ? Config.colors.shadow : Config.colors.highlight
+                                        color: parent.pressed ? Config.colors.shadow : (index == root.selectedIndex ? Config.colors.accent : Config.colors.highlight)
                                         border.width: 1
                                     }
                                     onReleased: {
@@ -186,6 +200,7 @@ PopupWindow {
                                             Layout.leftMargin: 8
                                             Layout.alignment: Qt.AlignLeft
                                             text: modelData.name
+                                            color: index == root.selectedIndex ? Config.colors.highlight : Config.colors.text
                                         }
                                     }
                                     HoverHandler {
@@ -225,10 +240,22 @@ PopupWindow {
         }
     }
 
+    // Local fix: the app list loads a moment after the shell starts. Load it early and
+    // refresh the results when it arrives, otherwise the first open shows an empty list.
+    Component.onCompleted: Utils.AppSearch.list.length
+    Connections {
+        target: Utils.AppSearch
+        function onPreppedNamesChanged() {
+            root.currentApps = Utils.AppSearch.fuzzyQuery(searchInput.text);
+        }
+    }
+
     function openAppLauncher() {
         root.visible = true;
-        root.currentApps = Utils.AppSearch.fuzzyQuery("A");
+        // Local change: start with the full app list (upstream queried "A")
         searchInput.text = "";
+        root.selectedIndex = 0;
+        root.currentApps = Utils.AppSearch.fuzzyQuery("");
         openAnimation.start();
     }
 

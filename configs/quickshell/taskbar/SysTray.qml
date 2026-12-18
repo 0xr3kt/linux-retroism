@@ -90,6 +90,7 @@ RowLayout {
             }
         }
     }
+    BrightnessWidget {}
     VolumeWidget {}
     ClockWidget {
         id: clockWidget

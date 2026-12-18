@@ -5,13 +5,20 @@ import QtQuick
 import ".."
 import "../popups" as Popups
 
-/* Local addition: on-screen volume display. Appears when the volume or mute state changes
- * (from the keys, the bar, or any app) and hides itself after a moment. While hidden the
+/* Local addition: on-screen display for volume and screen brightness. Appears when either
+ * changes (from the keys, the bar, or any app) and hides itself after a moment. While hidden the
  * window does not exist, so it costs nothing. */
 Scope {
     id: osd
     property bool armed: false // ignore the values that arrive while the shell starts
     property bool showing: false
+    property string kind: "volume" // or "brightness"
+    readonly property bool bright: kind === "brightness"
+    readonly property string title: bright ? "Brightness" : (Audio.muted ? "Muted" : "Volume")
+    readonly property string icon: bright ? Brightness.icon : Audio.icon
+    readonly property int percent: bright ? Brightness.percent : Audio.percent
+    readonly property string label: !bright && Audio.muted ? "off" : percent + "%"
+    readonly property int blockCount: bright ? 10 : 15
 
     Timer {
         interval: 1500
@@ -26,15 +33,25 @@ Scope {
     Connections {
         target: Audio
         function onVolumeChanged() {
-            osd.poke();
+            if (Audio.ready)
+                osd.poke("volume");
         }
         function onMutedChanged() {
-            osd.poke();
+            if (Audio.ready)
+                osd.poke("volume");
         }
     }
-    function poke() {
-        if (!armed || !Audio.ready)
+    Connections {
+        target: Brightness
+        function onPercentChanged() {
+            if (Brightness.ready)
+                osd.poke("brightness");
+        }
+    }
+    function poke(what) {
+        if (!armed)
             return;
+        kind = what;
         showing = true;
         hideTimer.restart();
     }
@@ -65,9 +82,9 @@ Scope {
                 height: parent.height - 4
                 Popups.PopupWindowFrame {
                     id: frame
-                    windowTitle: Audio.muted ? "Muted" : "Volume"
-                    windowTitleIcon: Audio.icon
-                    windowTitleDecorationWidth: 122
+                    windowTitle: osd.title
+                    windowTitleIcon: osd.icon
+                    windowTitleDecorationWidth: osd.bright ? 108 : 122
                     border.width: 1
                     border.color: Config.colors.outline
 
@@ -75,7 +92,7 @@ Scope {
                         x: 14
                         y: 38
                         spacing: 10
-                        // 15 chunky blocks of 10%: the last five are the boost range above 100%
+                        // chunky blocks of 10%. Volume has 15: the last five are the boost range above 100%
                         Rectangle {
                             width: blocks.width + 8
                             height: 34
@@ -88,13 +105,13 @@ Scope {
                                 anchors.verticalCenter: parent.verticalCenter
                                 spacing: 2
                                 Repeater {
-                                    model: 15
+                                    model: osd.blockCount
                                     Rectangle {
                                         required property int index
-                                        readonly property bool filled: (index + 1) * 10 <= Audio.percent + 4
-                                        width: 16
+                                        readonly property bool filled: (index + 1) * 10 <= osd.percent + 4
+                                        width: osd.bright ? 25 : 16
                                         height: 26
-                                        color: !filled ? Config.colors.shadow : (Audio.muted ? Config.colors.outlineGradientFade : (index >= 10 ? Config.colors.urgent : Config.colors.accent))
+                                        color: !filled ? Config.colors.shadow : (!osd.bright && Audio.muted ? Config.colors.outlineGradientFade : (index >= 10 ? Config.colors.urgent : Config.colors.accent))
                                         opacity: filled ? 1 : 0.45
                                         border.width: filled ? 1 : 0
                                         border.color: Config.colors.outline
@@ -109,7 +126,7 @@ Scope {
                             verticalAlignment: Text.AlignVCenter
                             font.family: fontMonaco.name
                             font.pixelSize: 20
-                            text: Audio.muted ? "off" : Audio.percent + "%"
+                            text: osd.label
                             color: Config.colors.text
                         }
                     }

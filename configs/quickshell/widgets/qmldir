@@ -1,2 +1,3 @@
 module Widgets
 MusicDeck 1.0 MusicDeck.qml
+VolumeOsd 1.0 VolumeOsd.qml

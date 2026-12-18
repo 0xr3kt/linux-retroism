@@ -32,6 +32,9 @@ changes. It runs on **Hyprland 0.57+**, which only reads Lua config, layered on 
   again, the power button opens `wlogout`, the empty box shows user and host, and a default profile picture is included.
 - `yorha` kitty theme reduced to three colours (beige, near-black, olive) and made fully opaque.
 - `configs/mako/` — notification style matching the theme.
+- `configs/fish/conf.d/retro_prompt.fish` — plain `[user@host dir]$` prompt and quiet colours, active only in
+  terminals started by this rice's `kitty.conf` (it sets `RETRO_TERM`). If your `config.fish` starts starship, skip it
+  when `RETRO_TERM` is set. Kitty uses DejaVu Sans Mono (`ttf-dejavu`).
 - `scripts/rice` — switches between this rice and illogical-impulse (`rice retro`, `rice ii`), with a snapshot and
   automatic revert if the config or shell fails to load.
 

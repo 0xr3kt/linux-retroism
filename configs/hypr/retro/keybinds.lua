@@ -35,9 +35,9 @@ hl.unbind("SHIFT + SUPER + ALT + Slash") -- ii welcome window
 rebind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl s 5%+"), { locked = true, repeating = true })
 rebind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl s 5%-"), { locked = true, repeating = true })
 
--- Screenshot: same region-to-clipboard snip, without --freeze. The freeze overlay (hyprpicker)
--- sometimes mapped after the selection layer and covered it, so the selection was unreachable.
-rebind("SUPER + SHIFT + S", hl.dsp.exec_cmd("pidof slurp || hyprshot --clipboard-only --mode region --silent"),
+-- Screenshot: region to clipboard, selection overlay in the active theme's colours.
+-- (Not hyprshot: it hardcodes slurp's white tint, and its --freeze overlay could cover the selection.)
+rebind("SUPER + SHIFT + S", hl.dsp.exec_cmd("$HOME/.config/hypr/retro/screenshot.sh"),
     { description = "Utilities: Screen snip" })
 
 -- Escape hatch

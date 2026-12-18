@@ -5,9 +5,9 @@
       "monochromeTrayIcons": true,
       "trayIconSize": 16
     },
-    "currentTheme": "default",
+    "currentTheme": "yorha",
     "execCommands": {
-      "files": "nemo",
+      "files": "dolphin",
       "terminal": "kitty"
     },
     "militaryTimeClockFormat": true,
@@ -15,11 +15,11 @@
     "systemDetails": {
       "cpu": "CPU Name",
       "gpu": "GPU Name",
-      "osName": "Linux Distro",
-      "osVersion": "Distro Version",
+      "osName": "Arch Linux",
+      "osVersion": "Hyprland 0.57",
       "ram": "Ram"
     },
-    "systemProfileImageSource": "/home/username/Pictures/system_profile_picture.png",
+    "systemProfileImageSource": "../profile.jpg",
     "version": "0.1"
   }
 }

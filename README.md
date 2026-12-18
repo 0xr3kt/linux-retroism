@@ -18,6 +18,39 @@
 
 </div>
 
+## About this fork
+
+Personal fork of [diinki/linux-retroism](https://github.com/diinki/linux-retroism) (MIT), kept as a base for my own
+changes. It runs on **Hyprland 0.57+**, which only reads Lua config, layered on top of an existing
+[end-4 illogical-impulse](https://github.com/end-4/dots-hyprland) setup so both rices can be switched at will.
+
+**What is different from upstream**
+
+- `configs/hypr/retro/` — Lua port of the Hyprland look (`look.lua`), autostart (`execs.lua`), a keybind layer that
+  keeps the illogical-impulse shortcuts and re-points the launcher (`keybinds.lua`), and a `swaybg` wallpaper script.
+- Quickshell fixes: workspace buttons use the Lua dispatcher syntax, the start menu's files/terminal buttons launch
+  again, the power button opens `wlogout`, the empty box shows user and host, and a default profile picture is included.
+- `yorha` kitty theme reduced to three colours (beige, near-black, olive) and made fully opaque.
+- `configs/mako/` — notification style matching the theme.
+- `scripts/rice` — switches between this rice and illogical-impulse (`rice retro`, `rice ii`), with a snapshot and
+  automatic revert if the config or shell fails to load.
+
+**Installing this fork**
+
+Do not use `install.sh` on a machine that already has a quickshell or Hyprland setup: it moves the whole
+`~/.config/quickshell`, `~/.config/hypr` and `~/.config/kitty` directories away. Instead:
+
+1. Copy `configs/quickshell` to `~/.config/quickshell/retroism` (run with `qs -c retroism`).
+2. Copy `configs/hypr/retro` to `~/.config/hypr/retro` and `configs/mako` to `~/.config/mako`.
+3. Copy `icon_theme/RetroismIcons` to `~/.local/share/icons`, `gtk_theme/ClassicPlatinumStreamlined` to
+   `~/.local/share/themes`, and `wallpapers/` to `~/Pictures/Wallpapers/retroism`.
+4. Install `swaybg` and `mako`, put `scripts/rice` in `~/.local/bin`, and build its `retro` profile
+   (a `hyprland.lua` that requires `retro.execs`, `retro.look`, `retro.keybinds`, plus the kitty and GTK files).
+
+Step 4 is still manual; automating it is on the to-do list. Everything below this section is the upstream README.
+
+---
+
 ![image](./screenshots/default.png)
 
 | wallpaper by 96YOTTEA              | wallpaper: Metropolis             |

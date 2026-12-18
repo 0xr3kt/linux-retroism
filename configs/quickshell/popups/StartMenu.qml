@@ -176,6 +176,25 @@ PopupWindow {
                                 border.color: Config.colors.outline
                                 border.width: 1
                             }
+                            // Local addition: upstream leaves this box empty. User name + host.
+                            Column {
+                                anchors.centerIn: parent
+                                spacing: 4
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    font.family: fontCharcoal.name
+                                    font.pixelSize: 17
+                                    color: Config.colors.text
+                                    text: Quickshell.env("USER") ?? "user"
+                                }
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    font.family: fontMonaco.name
+                                    font.pixelSize: 12
+                                    color: Config.colors.accent
+                                    text: "@archlinux"
+                                }
+                            }
                         }
 
                         Item {
@@ -191,7 +210,7 @@ PopupWindow {
                                     implicitWidth: 60
 
                                     onClicked: () => {
-                                        Quickshell.execDetached(Config.settings.execCommands.files);
+                                        Quickshell.execDetached(["sh", "-c", Config.settings.execCommands.files]); // execDetached needs an argument list
                                         root.closeCallback();
                                     }
 
@@ -242,7 +261,7 @@ PopupWindow {
                                     implicitWidth: 60
 
                                     onClicked: () => {
-                                        Quickshell.execDetached(Config.settings.execCommands.terminal);
+                                        Quickshell.execDetached(["sh", "-c", Config.settings.execCommands.terminal]); // execDetached needs an argument list
                                         root.closeCallback();
                                     }
 
@@ -344,6 +363,8 @@ PopupWindow {
                                     implicitWidth: 60
 
                                     onClicked: () => {
+                                        // upstream leaves the power button empty; open the session menu
+                                        Quickshell.execDetached(["sh", "-c", "pkill wlogout || wlogout -p layer-shell"]);
                                         root.closeCallback();
                                     }
 

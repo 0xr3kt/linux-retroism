@@ -1,0 +1,274 @@
+#!/usr/bin/env bash
+# rice — switch between desktop rices with rollback.
+#
+#   rice retro              switch to the Linux Retroism rice (quickshell config "retroism")
+#   rice ii                 switch back to illogical-impulse (the original rice)
+#   rice toggle             flip between the two
+#   rice status             show which one is active
+#   rice restore-original   put every swapped file back exactly as it was before the
+#                           retro rice was installed (from the snapshot)
+#   rice purge              restore-original + delete the retro rice's files and
+#                           uninstall the packages added for it
+#
+# How it works: a fixed list of files/dirs both rices fight over (SWAP_PATHS)
+# plus the GTK interface settings are kept as one copy per rice under
+# ~/.local/share/rice-switch/profiles/<name>/. Switching saves the live copy
+# into the outgoing profile and copies the incoming one into place. Everything
+# else the retro rice uses lives in its own new directories and is inert while
+# ii is active.
+
+set -uo pipefail
+
+STATE="$HOME/.local/share/rice-switch"
+PROFILES="$STATE/profiles"
+CUR_FILE="$STATE/current"
+SNAP_TAR="$STATE/original-snapshot.tar.gz"
+SNAP_GS="$STATE/original-gtk-interface.dconf"
+SNAP_PKGS="$STATE/original-packages.txt"
+SNAP_ABSENT="$STATE/original-absent.txt"
+LOG_DIR="$HOME/.local/state/rice-switch"
+QS_LOG="$LOG_DIR/retro-shell.log"
+GS_PATH="/org/gnome/desktop/interface/"
+RETRO_QS="retroism"
+
+# Paths (relative to $HOME) that differ between the rices.
+SWAP_PATHS=(
+    .config/hypr/hyprland.lua
+    .config/kitty
+    .config/gtk-3.0
+    .config/gtk-4.0
+)
+
+# Everything the snapshot covers (superset of SWAP_PATHS).
+SNAP_PATHS=(
+    .config/hypr
+    .config/kitty
+    .config/gtk-3.0
+    .config/gtk-4.0
+    .config/fish
+    .config/fuzzel
+    .config/illogical-impulse
+    .config/quickshell
+    .config/matugen
+    .config/kdeglobals
+)
+
+# Paths the retro rice creates. Removed by `purge` only if they did not exist
+# when the snapshot was taken.
+RETRO_NEW_PATHS=(
+    .config/quickshell/retroism
+    .config/hypr/retro
+    .config/mako
+    .local/share/icons/RetroismIcons
+    .local/share/themes/ClassicPlatinumStreamlined
+    Pictures/Wallpapers/retroism
+)
+
+say()  { printf '\033[1m[rice]\033[0m %s\n' "$*"; }
+die()  { printf '\033[1;31m[rice]\033[0m %s\n' "$*" >&2; exit 1; }
+
+current() { cat "$CUR_FILE" 2>/dev/null || echo ii; }
+
+# ── snapshot ────────────────────────────────────────────────────────────
+cmd_snapshot() {
+    mkdir -p "$STATE" "$PROFILES" "$LOG_DIR"
+    [[ -e "$SNAP_TAR" ]] && die "snapshot already exists at $SNAP_TAR (never overwritten)"
+    local existing=() p
+    : > "$SNAP_ABSENT"
+    for p in "${SNAP_PATHS[@]}"; do
+        [[ -e "$HOME/$p" ]] && existing+=("$p")
+    done
+    for p in "${RETRO_NEW_PATHS[@]}"; do
+        [[ -e "$HOME/$p" ]] || echo "$p" >> "$SNAP_ABSENT"
+    done
+    tar -czf "$SNAP_TAR" -C "$HOME" "${existing[@]}" || die "snapshot tar failed"
+    dconf dump "$GS_PATH" > "$SNAP_GS"
+    pacman -Qq > "$SNAP_PKGS"
+    echo ii > "$CUR_FILE"
+    chmod a-w "$SNAP_TAR" "$SNAP_GS" "$SNAP_PKGS" "$SNAP_ABSENT"
+    say "snapshot written: $SNAP_TAR ($(du -h "$SNAP_TAR" | cut -f1))"
+}
+
+# ── profile save / load ─────────────────────────────────────────────────
+save_profile() {
+    local dir="$PROFILES/$1" p
+    mkdir -p "$dir"
+    : > "$dir/.absent"
+    for p in "${SWAP_PATHS[@]}"; do
+        rm -rf -- "${dir:?}/$p"
+        if [[ -e "$HOME/$p" ]]; then
+            mkdir -p "$(dirname "$dir/$p")"
+            cp -a -- "$HOME/$p" "$dir/$p"
+        else
+            echo "$p" >> "$dir/.absent"
+        fi
+    done
+    dconf dump "$GS_PATH" > "$dir/gtk-interface.dconf"
+}
+
+load_profile() {
+    local dir="$PROFILES/$1" p
+    [[ -d "$dir" ]] || die "profile '$1' does not exist"
+    for p in "${SWAP_PATHS[@]}"; do
+        if [[ -e "$dir/$p" ]]; then
+            rm -rf -- "${HOME:?}/$p"
+            mkdir -p "$(dirname "$HOME/$p")"
+            cp -a -- "$dir/$p" "$HOME/$p"
+        elif grep -qxF "$p" "$dir/.absent" 2>/dev/null; then
+            rm -rf -- "${HOME:?}/$p"
+        fi
+    done
+    if [[ -s "$dir/gtk-interface.dconf" ]]; then
+        dconf reset -f "$GS_PATH"
+        dconf load "$GS_PATH" < "$dir/gtk-interface.dconf"
+    fi
+}
+
+# ── shells ──────────────────────────────────────────────────────────────
+# 9>&- : children must not inherit the lock fd, or they would hold the lock forever
+spawn() { setsid -f "$@" >/dev/null 2>&1 </dev/null 9>&-; }
+
+ii_running()    { pgrep -f '^qs -c ii( |$)' >/dev/null; }
+retro_running() { pgrep -f "^qs -c $RETRO_QS( |\$)" >/dev/null; }
+
+stop_ii()  { pkill -f '^qs -c ii( |$)' 2>/dev/null; return 0; }
+start_ii() { ii_running || spawn qs -c ii; }
+
+stop_retro() {
+    pkill -f "^qs -c $RETRO_QS( |\$)" 2>/dev/null
+    pkill -x swaybg 2>/dev/null
+    pkill -x mako 2>/dev/null
+    pkill -f polkit-kde-authentication-agent-1 2>/dev/null
+    return 0
+}
+start_retro() {
+    mkdir -p "$LOG_DIR"
+    # ii's shell doubles as the password-prompt agent, the notification daemon
+    # and the wallpaper; the retro bar is none of those.
+    pgrep -f polkit-kde-authentication-agent-1 >/dev/null ||
+        spawn /usr/lib/polkit-kde-authentication-agent-1
+    pgrep -x mako >/dev/null || spawn mako
+    pgrep -x swaybg >/dev/null || spawn "$HOME/.config/hypr/retro/wallpaper.sh"
+    retro_running || setsid -f qs -c "$RETRO_QS" >"$QS_LOG" 2>&1 </dev/null 9>&-
+}
+
+apply_cursor() {
+    local theme size
+    theme=$(gsettings get org.gnome.desktop.interface cursor-theme | tr -d "'")
+    size=$(gsettings get org.gnome.desktop.interface cursor-size)
+    hyprctl setcursor "$theme" "$size" >/dev/null 2>&1
+}
+
+hypr_reload_ok() {
+    hyprctl reload >/dev/null 2>&1
+    sleep 0.7
+    local errs
+    errs=$(hyprctl configerrors 2>/dev/null | sed '/^\s*$/d')
+    if [[ -n "$errs" ]]; then
+        printf '%s\n' "$errs" > "$LOG_DIR/hypr-config-errors.log"
+        return 1
+    fi
+    return 0
+}
+
+# ── switching ───────────────────────────────────────────────────────────
+to_ii() {
+    local cur; cur=$(current)
+    if [[ "$cur" != ii ]]; then
+        save_profile "$cur"
+        load_profile ii
+        echo ii > "$CUR_FILE"
+    fi
+    stop_retro
+    hyprctl reload >/dev/null 2>&1
+    start_ii
+    apply_cursor
+    pkill -USR1 -x kitty 2>/dev/null
+    say "active rice: ii (illogical-impulse)"
+}
+
+to_retro() {
+    [[ -d "$PROFILES/retro" ]] || die "retro profile missing"
+    [[ -f "$HOME/.config/quickshell/$RETRO_QS/shell.qml" ]] || die "retro shell config missing"
+    local cur; cur=$(current)
+    if [[ "$cur" != retro ]]; then
+        save_profile "$cur"
+        load_profile retro
+        echo retro > "$CUR_FILE"
+    fi
+    if ! hypr_reload_ok; then
+        say "Hyprland rejected the retro config — reverting. See $LOG_DIR/hypr-config-errors.log"
+        to_ii; exit 1
+    fi
+    stop_ii
+    sleep 0.5
+    start_retro
+    sleep 5
+    if ! retro_running; then
+        say "retro shell did not stay up — reverting. Log: $QS_LOG"
+        to_ii; exit 1
+    fi
+    pkill -USR1 -x kitty 2>/dev/null
+    say "active rice: retro  (switch back any time: 'rice ii' or Ctrl+Super+Alt+Backspace)"
+}
+
+# ── full restore / purge ────────────────────────────────────────────────
+cmd_restore_original() {
+    [[ -e "$SNAP_TAR" ]] || die "no snapshot found"
+    [[ "$(current)" == ii ]] || to_ii
+    local p members=()
+    for p in "${SWAP_PATHS[@]}"; do
+        rm -rf -- "${HOME:?}/$p"
+        tar -tzf "$SNAP_TAR" "$p" >/dev/null 2>&1 && members+=("$p")
+    done
+    tar -xzf "$SNAP_TAR" -C "$HOME" "${members[@]}" || die "extract failed"
+    dconf reset -f "$GS_PATH"; dconf load "$GS_PATH" < "$SNAP_GS"
+    rm -rf -- "$PROFILES/ii"
+    hyprctl reload >/dev/null 2>&1
+    apply_cursor; pkill -USR1 -x kitty 2>/dev/null
+    say "swapped files restored from snapshot (the full snapshot also holds the rest of your config: $SNAP_TAR)"
+}
+
+cmd_purge() {
+    [[ -e "$SNAP_TAR" ]] || die "no snapshot found"
+    local added
+    added=$(comm -13 <(sort "$SNAP_PKGS") <(pacman -Qq | sort))
+    say "This restores the original config, deletes the retro rice files and removes these packages:"
+    printf '    %s\n' ${added:-"(none)"}
+    read -r -p "Proceed? [y/N] " a
+    [[ "$a" == [yY] ]] || die "aborted"
+    cmd_restore_original
+    local p
+    while read -r p; do
+        [[ -n "$p" ]] && rm -rf -- "${HOME:?}/$p"
+    done < "$SNAP_ABSENT"
+    if [[ -n "$added" ]]; then
+        # shellcheck disable=SC2086
+        pkexec pacman -Rns --noconfirm $added || say "package removal failed — remove manually: $added"
+    fi
+    say "purged. Snapshot kept at $STATE (delete that directory and ~/.local/bin/rice to finish)."
+}
+
+cmd_status() {
+    say "active rice: $(current)"
+    ii_running && echo "  quickshell ii:       running" || echo "  quickshell ii:       stopped"
+    retro_running && echo "  quickshell retroism: running" || echo "  quickshell retroism: stopped"
+    [[ -e "$SNAP_TAR" ]] && echo "  snapshot:            $SNAP_TAR"
+}
+
+main() {
+    mkdir -p "$STATE" "$LOG_DIR"
+    exec 9>"$STATE/.lock"
+    flock -n 9 || die "another rice command is running"
+    case "${1:-status}" in
+        retro|retroism)    to_retro ;;
+        ii|back|original)  to_ii ;;
+        toggle)            [[ "$(current)" == ii ]] && to_retro || to_ii ;;
+        status)            cmd_status ;;
+        snapshot)          cmd_snapshot ;;
+        restore-original)  cmd_restore_original ;;
+        purge)             cmd_purge ;;
+        *) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//' ;;
+    esac
+}
+main "$@"

@@ -37,7 +37,7 @@ RowLayout {
             }
             onPressed: event => {
                 if(usingHyprland) {
-                    Hyprland.dispatch(`workspace ` + modelData.id);
+                    Hyprland.dispatch(`hl.dsp.focus({ workspace = ${modelData.id} })`); // Lua dispatcher syntax (Hyprland 0.57)
                 }else {
                   I3.dispatch(`workspace ` + modelData.number);
                 }

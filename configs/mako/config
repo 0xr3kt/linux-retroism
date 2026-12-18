@@ -1,0 +1,11 @@
+# Linux Retroism notification style
+font=monospace 10
+background-color=#d9caba
+text-color=#3e3d38
+border-color=#3d3d39
+border-size=1
+border-radius=0
+padding=10
+default-timeout=6000
+anchor=top-right
+margin=12

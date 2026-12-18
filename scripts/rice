@@ -66,6 +66,7 @@ RETRO_NEW_PATHS=(
     Pictures/Wallpapers/retroism
     .local/share/fonts/retroism
     .local/share/color-schemes/RetroismYorha.colors
+    .cache/retroism-clip
 )
 
 say()  { printf '\033[1m[rice]\033[0m %s\n' "$*"; }

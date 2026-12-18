@@ -31,6 +31,7 @@ Scope {
     Taskbar.Bar {}
     Widgets.MusicDeck {}
     Widgets.VolumeOsd {}
+    Widgets.Clipboard {}
 
     FloatingWindow {
         id: settingsWindow

@@ -43,3 +43,7 @@ rebind("SUPER + SHIFT + S", hl.dsp.exec_cmd("$HOME/.config/hypr/retro/screenshot
 -- Escape hatch
 hl.bind("CTRL + SUPER + ALT + BackSpace", hl.dsp.exec_cmd("$HOME/.local/bin/rice ii"),
     { description = "Switch back to the illogical-impulse rice" })
+
+-- Clipboard history: the retro shell's own window (shows picture previews).
+rebind("SUPER + V", hl.dsp.exec_cmd("qs -c retroism ipc call clipboard toggle || (pkill fuzzel || cliphist list | fuzzel --match-mode fzf --dmenu | cliphist decode | wl-copy)"),
+    { description = "Utilities: Clipboard history >> clipboard" })

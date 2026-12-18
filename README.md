@@ -32,6 +32,8 @@ changes. It runs on **Hyprland 0.57+**, which only reads Lua config, layered on 
   again, the power button opens `wlogout`, the empty box shows user and host, and a default profile picture is included.
 - `yorha` kitty theme reduced to three colours (beige, near-black, olive) and made fully opaque.
 - `configs/mako/` — notification style matching the theme.
+- `configs/zen/` — Zen Browser in the yorha theme: copy `user.js` and `chrome/` into your Zen profile
+  folder (`~/.config/zen/<profile>/`) and restart Zen.
 - `configs/kde/RetroismYorha.colors` — KDE colour scheme so Qt apps (Dolphin) match: copy it to
   `~/.local/share/color-schemes`, then in `kdeglobals` set `ColorScheme=RetroismYorha`, `widgetStyle=Windows`
   (Qt's classic bevelled style), icon theme `RetroismIcons` and the Charcoal/Monaco fonts from

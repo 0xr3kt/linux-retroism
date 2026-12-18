@@ -1,0 +1,58 @@
+/* Linux Retroism (yorha) for Zen's built-in pages: new tab, settings, about: pages. */
+@-moz-document url-prefix("about:"), url-prefix("chrome://"), url-prefix("moz-extension://NONE") {
+  :root, :host {
+    color-scheme: light !important;
+    --r-base: #d9caba; --r-shadow: #baafa1; --r-highlight: #f0e2d3;
+    --r-accent: #626335; --r-text: #3e3d38; --r-outline: #3d3d39;
+    --background-color-canvas: var(--r-base) !important;
+    --background-color-box: var(--r-highlight) !important;
+    --in-content-page-background: var(--r-base) !important;
+    --in-content-page-color: var(--r-text) !important;
+    --in-content-box-background: var(--r-highlight) !important;
+    --in-content-box-background-odd: var(--r-base) !important;
+    --in-content-box-border-color: var(--r-outline) !important;
+    --in-content-border-color: var(--r-outline) !important;
+    --in-content-text-color: var(--r-text) !important;
+    --in-content-primary-button-background: var(--r-accent) !important;
+    --in-content-primary-button-background-hover: #5b5b45 !important;
+    --in-content-primary-button-background-active: var(--r-outline) !important;
+    --in-content-primary-button-text-color: var(--r-highlight) !important;
+    --in-content-button-background: var(--r-base) !important;
+    --in-content-button-background-hover: var(--r-highlight) !important;
+    --in-content-button-background-active: var(--r-shadow) !important;
+    --in-content-button-text-color: var(--r-text) !important;
+    --in-content-accent-color: var(--r-accent) !important;
+    --in-content-link-color: var(--r-accent) !important;
+    --in-content-item-selected: var(--r-accent) !important;
+    --in-content-item-selected-text: var(--r-highlight) !important;
+    --in-content-item-hover: var(--r-shadow) !important;
+    --color-accent-primary: var(--r-accent) !important;
+    --color-accent-primary-hover: #5b5b45 !important;
+    --color-accent-primary-active: var(--r-outline) !important;
+    --link-color: var(--r-accent) !important;
+    --text-color: var(--r-text) !important;
+    --text-color-deemphasized: #5b5b45 !important;
+    --border-color: var(--r-outline) !important;
+    --border-color-card: var(--r-outline) !important;
+    --border-radius-small: 0px !important;
+    --border-radius-medium: 0px !important;
+    --border-radius-large: 0px !important;
+    --button-border-radius: 0px !important;
+    --zen-border-radius: 0px !important;
+    --zen-primary-color: var(--r-accent) !important;
+    --zen-colors-primary: var(--r-shadow) !important;
+    --zen-colors-secondary: var(--r-base) !important;
+    --zen-colors-tertiary: var(--r-highlight) !important;
+    --zen-colors-border: var(--r-outline) !important;
+    --zen-colors-input-bg: var(--r-highlight) !important;
+    --zen-dialog-background: var(--r-base) !important;
+    --newtab-background-color: var(--r-base) !important;
+    --newtab-background-color-secondary: var(--r-highlight) !important;
+    --newtab-text-primary-color: var(--r-text) !important;
+    --newtab-primary-action-background: var(--r-accent) !important;
+    font-family: "Charcoal", "DejaVu Sans", sans-serif !important;
+  }
+  body, html { background-color: var(--r-base) !important; color: var(--r-text) !important; font-family: "Charcoal", "DejaVu Sans", sans-serif !important; }
+  * { border-radius: 0 !important; }
+  ::selection { background: #626335 !important; color: #f0e2d3 !important; }
+}
